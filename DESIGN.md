@@ -10,7 +10,7 @@ Use one short task or familiar keyboard action followed by `Zen`. Keep the capit
 | BarZen | bar-zen | Layout | — | Panel and top bar |
 | CmdVZen | cmd-v-zen | Clipboard | Privacy | Two offset sheets |
 
-Keep `io.github.chanjeon-dev.AltTabZen`, `io.github.chanjeon-dev.BarZen` and `dev.chanjeon.CmdVZen` for existing installations. The bundle ID identifies the defaults domain and Sparkle account. CmdVZen also uses it for its Keychain service and encrypted history directory.
+Use `com.thezensuite.AltTabZen`, `com.thezensuite.BarZen` and `com.thezensuite.CmdVZen` for the migrated apps. Import old preferences once, preserve existing Sparkle signing accounts and check the bundle identifier in the signed feed. Keep existing CmdVZen archives paired with their original Keychain service. Review login items and Accessibility on a test Mac before distributing a bundle ID change.
 
 `ZenApp.json` records product identity, tabs, capabilities, shortcut, glyph and minimum system. The verifier compares it with the bundle and source. Release and build numbers live in `Info.plist`.
 

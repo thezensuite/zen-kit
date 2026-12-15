@@ -1,14 +1,16 @@
-# Libreyn macOS conventions
+# Zen Suite macOS conventions
 
 ## Product identity
 
-Use one short task or familiar keyboard action followed by `Zen`. Keep the capitalization of the task. Use lowercase, hyphen-separated repository names. Keep shipped product names, bundle IDs, login item identities and Sparkle keys stable. Check name availability before publishing a new app. Use English in UI, source, tests, documentation and release notes.
+Use one short task or familiar keyboard action followed by `Zen`. Keep the capitalization of the task. Use lowercase, hyphen-separated repository names under [thezensuite](https://github.com/thezensuite). New Zen Suite apps use `com.thezensuite.<Product>` from thezensuite.com, for example `com.thezensuite.SnapZen`. A repository move does not migrate an installed app. Keep shipped product names, bundle IDs, login item identities and Sparkle keys stable. Check name availability before publishing a new app. Use English in UI, source, tests, documentation and release notes.
 
 | Product | Repository | Primary tab | Optional tab | Mark |
 | --- | --- | --- | --- | --- |
 | AltTabZen | alt-tab-zen | Switcher | Window Filters | Focused window and two side windows |
 | BarZen | bar-zen | Layout | — | Panel and top bar |
 | CmdVZen | cmd-v-zen | Clipboard | Privacy | Two offset sheets |
+
+Keep `io.github.chanjeon-dev.AltTabZen`, `io.github.chanjeon-dev.BarZen` and `dev.chanjeon.CmdVZen` for existing installations. The bundle ID identifies the defaults domain and Sparkle account. CmdVZen also uses it for its Keychain service and encrypted history directory.
 
 `ZenApp.json` records product identity, tabs, capabilities, shortcut, glyph and minimum system. The verifier compares it with the bundle and source. Release and build numbers live in `Info.plist`.
 

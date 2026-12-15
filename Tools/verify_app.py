@@ -11,7 +11,7 @@ import subprocess
 import unicodedata
 
 KIT = Path(__file__).resolve().parents[1]
-URL = "https://github.com/libreyn/zen-kit.git"
+URL = "https://github.com/thezensuite/zen-kit.git"
 RESERVED = {"ZenKit", "ZenTemplate", "Zen"}
 CAPABILITIES = {"login", "accessibility", "updates", "globalShortcut"}
 
@@ -55,6 +55,15 @@ def verify_text(root):
                     f"Use English in {name} (line {line or 'filename'})")
 
 
+def verify_package(manifest, lock):
+    pin = re.search(r'\.package\(url: "' + re.escape(URL) + r'", exact: "(\d+\.\d+\.\d+)"\)', manifest)
+    require(pin, "Set an exact, public ZenKit version")
+    require(any(item["identity"] == "zen-kit" and item.get("location") == URL and
+                item["state"]["version"] == pin[1] for item in lock["pins"]),
+            "Commit the corresponding ZenKit resolution")
+    return pin[1]
+
+
 def verify(root):
     app = json.loads((root / "ZenApp.json").read_text())
     info = plistlib.loads((root / "Info.plist").read_bytes())
@@ -83,15 +92,11 @@ def verify(root):
             "Choose distinct, task-specific tabs")
     require("ZenTabs(" + ", ".join(json.dumps(t) for t in tabs) + ")" in code, "Tabs differ from ZenApp.json")
     require(("accessibilityHint:" in code) == ("accessibility" in app["capabilities"]), "Check Accessibility capability")
-    manifest = (root / "Package.swift").read_text()
-    pin = re.search(r'\.package\(url: "' + re.escape(URL) + r'", exact: "(\d+\.\d+\.\d+)"\)', manifest)
-    require(pin, "Set an exact, public ZenKit version")
-    lock = json.loads((root / "Package.resolved").read_text())
-    require(any(item["identity"] == "zen-kit" and item["state"]["version"] == pin[1] for item in lock["pins"]),
-            "Commit the corresponding ZenKit resolution")
+    version = verify_package((root / "Package.swift").read_text(),
+                             json.loads((root / "Package.resolved").read_text()))
     verify_text(root)
     subprocess.run(["swift", str(KIT / "Sources/ZenIcons/main.swift"), str(root / "Resources"), "--check"], check=True)
-    print(f"{product} uses ZenKit {pin[1]} with matching metadata and icons")
+    print(f"{product} uses ZenKit {version} with matching metadata and icons")
     return app, info
 
 

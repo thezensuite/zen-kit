@@ -1,6 +1,6 @@
 import unittest
 import base64
-from verify_app import slug, verify_update
+from verify_app import slug, verify_package, verify_update
 
 
 class PolicyTests(unittest.TestCase):
@@ -13,6 +13,18 @@ class PolicyTests(unittest.TestCase):
         for name in ("Zen", "Snap", "snapZen", "CmdV Zen", "../SnapZen", "FooZen.git"):
             with self.assertRaises(ValueError):
                 slug(name)
+
+    def test_package_owner_and_pin_must_match(self):
+        url = "https://github.com/thezensuite/zen-kit.git"
+        manifest = f'.package(url: "{url}", exact: "0.2.0")'
+        pin = {"identity": "zen-kit", "location": url, "state": {"version": "0.2.0"}}
+        self.assertEqual(verify_package(manifest, {"pins": [pin]}), "0.2.0")
+        fork = "https://github.com/other/zen-kit.git"
+        with self.assertRaises(ValueError):
+            verify_package(manifest.replace(url, fork), {"pins": [pin]})
+        for override in ({"location": fork}, {"state": {"version": "0.1.0"}}):
+            with self.assertRaises(ValueError):
+                verify_package(manifest, {"pins": [{**pin, **override}]})
 
     def test_unconfigured_updater_must_stay_off(self):
         verify_update({}, {"capabilities": []})

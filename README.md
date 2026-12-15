@@ -1,19 +1,19 @@
 # ZenKit
 
-Shared macOS controls and system services for [AltTabZen](https://github.com/libreyn/alt-tab-zen), [BarZen](https://github.com/libreyn/bar-zen) and [CmdVZen](https://github.com/libreyn/cmd-v-zen). Swift 5.10 or later, macOS 14 or later, MIT.
+Shared macOS controls and system services for [AltTabZen](https://github.com/thezensuite/alt-tab-zen), [BarZen](https://github.com/thezensuite/bar-zen) and [CmdVZen](https://github.com/thezensuite/cmd-v-zen). Swift 5.10 or later, macOS 14 or later, MIT.
 
 | Light | Dark |
 | --- | --- |
 | ![System in light mode](Tests/References/enabled-light.png) | ![System in dark mode](Tests/References/enabled-dark.png) |
 
-See the [product and engineering conventions](DESIGN.md) and the [new app template](https://github.com/libreyn/zen-template). The images above use synthetic settings.
+See the [product and engineering conventions](DESIGN.md) and the [new app template](https://github.com/thezensuite/zen-template). The images above use synthetic settings.
 
 ## Integration
 
 Pin a tested release in `Package.swift` and commit `Package.resolved`.
 
 ```swift
-.package(url: "https://github.com/libreyn/zen-kit.git", exact: "0.2.0")
+.package(url: "https://github.com/thezensuite/zen-kit.git", exact: "0.2.0")
 ```
 
 Add `ZenUI` and `ZenSystem` as products from `zen-kit` to the executable. Link `ZenSnapshots` only to tests. The package includes the Sparkle binary dependency. Embed its framework and license in the app and set the executable's run path to `@executable_path/../Frameworks`. The template provides this packaging step.
@@ -49,7 +49,7 @@ python3 -B Tools/test_policy.py
 
 [Gallery](Tests/References) includes enabled, denied, approval-required, unavailable and error states in both appearances. The renderer makes invisible windows and uses injected services. It never reads the desktop. CI verifies the host major on macOS 15, 26 and 27. See the [compatibility policy](DESIGN.md#compatibility) for baseline selection and review. Small font-rendering differences are tolerated. Review the image diff before intentionally replacing references with `swift run ZenGallery --record`. Verify interaction and VoiceOver separately using the consuming app's E2E guide.
 
-From a consumer checkout run `swift package resolve` followed by `python3 -B .build/checkouts/zen-kit/Tools/verify_app.py`. From ZenKit, pass multiple checkout paths to `python3 -B Tools/verify_app.py` to additionally reject reused bundle IDs and update keys.
+After `swift package resolve`, run `python3 -B Tests/verify_app.py` in consumers pinned to 0.2.0. That release hardcodes the previous package URL. Once the pinned checker supports the new URL, use `python3 -B .build/checkouts/zen-kit/Tools/verify_app.py` directly. From ZenKit, pass multiple checkout paths to `python3 -B Tools/verify_app.py` to additionally reject reused bundle IDs and update keys.
 
 ## Releasing the package
 

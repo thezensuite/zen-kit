@@ -1,0 +1,26 @@
+name: macOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check policy and tracked text
+        run: |
+          python3 -B Tools/test_policy.py
+          python3 -B -c 'from Tools.verify_app import Path, verify_text; verify_text(Path.cwd())'
+      - run: swift test
+      - run: swift test -c release
+      - name: Compare light and dark System fixtures
+        run: swift run ZenGallery
+      - name: Collect a failed rendering
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: gallery-differences
+          path: ${{ runner.temp }}/Zen-*.png
+          if-no-files-found: ignore

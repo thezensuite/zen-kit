@@ -1,0 +1,25 @@
+// swift-tools-version: 5.10
+import PackageDescription
+
+let package = Package(
+    name: "ZenKit",
+    platforms: [.macOS(.v14)],
+    products: [
+        .library(name: "ZenSystem", targets: ["ZenSystem"]),
+        .library(name: "ZenUI", targets: ["ZenUI"]),
+        .library(name: "ZenSnapshots", targets: ["ZenSnapshots"]),
+        .executable(name: "zen-icons", targets: ["ZenIcons"])
+    ],
+    targets: [
+        .binaryTarget(name: "Sparkle",
+            url: "https://github.com/sparkle-project/Sparkle/releases/download/2.11.0/Sparkle-for-Swift-Package-Manager.zip",
+            checksum: "f5328479d1cc4474e22ee872b4bba05f1db736490aedf9edfa50cf07f98a6c15"),
+        .target(name: "ZenSystem", dependencies: ["Sparkle"]),
+        .target(name: "ZenUI", dependencies: ["ZenSystem"]),
+        .target(name: "ZenSnapshots"),
+        .executableTarget(name: "ZenIcons"),
+        .executableTarget(name: "ZenGallery", dependencies: ["ZenUI", "ZenSystem", "ZenSnapshots"]),
+        .testTarget(name: "ZenSystemTests", dependencies: ["ZenSystem"]),
+        .testTarget(name: "ZenUITests", dependencies: ["ZenUI", "ZenSnapshots", "ZenSystem"])
+    ]
+)

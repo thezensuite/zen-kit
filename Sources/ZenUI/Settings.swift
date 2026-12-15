@@ -1,3 +1,4 @@
+import ZenCompatibility
 import SwiftUI
 import ZenSystem
 
@@ -124,7 +125,7 @@ private struct ZenSystemSettings: View {
                     Button("Approve in Login Items…") { services.setLogin(true) }
                         .accessibilityIdentifier("zen.approveLogin")
                 } else {
-                    Toggle(isOn: Binding(get: { services.login == .on }, set: services.setLogin)) {
+                    Toggle(isOn: Binding(get: { services.login == .on }, set: { services.setLogin($0) })) {
                         Label("Launch at login", systemImage: "person.crop.circle")
                     }.accessibilityIdentifier("zen.login")
                 }
@@ -133,7 +134,7 @@ private struct ZenSystemSettings: View {
                         Button(services.trusted ? "Open Settings…" : "Enable…") {
                             if !services.isPreview { permissions() }
                         }.accessibilityIdentifier("zen.accessibility")
-                    } label: { Label("Accessibility", systemImage: "accessibility") }
+                    } label: { Label(ZenPermissions.accessibilityName(), systemImage: "accessibility") }
                 }
             } header: {
                 Text("System")
@@ -149,7 +150,7 @@ private struct ZenSystemSettings: View {
                 }
             }
             Section {
-                Toggle(isOn: Binding(get: { services.updates == .automatic }, set: services.setAutomaticUpdates)) {
+                Toggle(isOn: Binding(get: { services.updates == .automatic }, set: { services.setAutomaticUpdates($0) })) {
                     Label("Auto Update", systemImage: "arrow.triangle.2.circlepath")
                 }.disabled(services.updates == .unavailable).accessibilityIdentifier("zen.updates")
                 LabeledContent {

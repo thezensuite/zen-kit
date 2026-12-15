@@ -14,6 +14,12 @@ public struct ZenPermissions {
         self.open = open
     }
 
+    /// Apple split the combined pane again in 27.3. This is display copy only.
+    /// https://developer.apple.com/news/?id=oqng0zjk
+    public static func accessibilityName(on os: ZenOSVersion = .current) -> String {
+        os.major == 27 && os.minor < 3 ? "Device Control and Data Access" : "Accessibility"
+    }
+
     public static var live: Self {
         Self(check: { AXIsProcessTrusted() }, prompt: {
             let key = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String

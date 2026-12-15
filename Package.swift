@@ -17,7 +17,7 @@ let package = Package(
             checksum: "f5328479d1cc4474e22ee872b4bba05f1db736490aedf9edfa50cf07f98a6c15"),
         .target(name: "ZenCompatibility"),
         .target(name: "ZenSystem", dependencies: ["Sparkle", "ZenCompatibility"]),
-        .target(name: "ZenUI", dependencies: ["ZenSystem"]),
+        .target(name: "ZenUI", dependencies: ["ZenSystem", "ZenCompatibility"]),
         .target(name: "ZenSnapshots"),
         .executableTarget(name: "ZenIcons"),
         .executableTarget(name: "ZenGallery", dependencies: ["ZenUI", "ZenSystem", "ZenSnapshots"]),

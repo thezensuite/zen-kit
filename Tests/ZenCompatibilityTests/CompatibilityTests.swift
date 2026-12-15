@@ -24,6 +24,15 @@ final class CompatibilityTests: XCTestCase {
                        .unsupportedSystem)
     }
 
+    func testPermissionLabelChangesAtMinorBoundary() {
+        for os in [ZenOSVersion(27), ZenOSVersion(27, 2, 1)] {
+            XCTAssertEqual(ZenPermissions.accessibilityName(on: os), "Device Control and Data Access")
+        }
+        for os in [ZenOSVersion(15), ZenOSVersion(26), ZenOSVersion(27, 3), ZenOSVersion(28)] {
+            XCTAssertEqual(ZenPermissions.accessibilityName(on: os), "Accessibility")
+        }
+    }
+
     @MainActor func testChecksAreSilentAndReflectRevocation() {
         var trusted = false
         var events = [String]()

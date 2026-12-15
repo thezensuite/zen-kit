@@ -5,6 +5,14 @@ import ZenSystem
 @testable import ZenUI
 
 final class UITests: XCTestCase {
+    @MainActor func testReferenceSetsDoNotOverlap() {
+        let root = URL(fileURLWithPath: "/fixtures")
+        XCTAssertEqual(ZenSnapshot.referenceDirectory(root, major: 15), root)
+        for major in [14, 26, 27, 28] {
+            XCTAssertEqual(ZenSnapshot.referenceDirectory(root, major: major).path, "/fixtures/macos-\(major)")
+        }
+    }
+
     func testProductComesFirstAndSystemLast() {
         let two = ZenTabs("Layout")
         XCTAssertEqual(two.sections.map(two.title), ["Layout", "System"])

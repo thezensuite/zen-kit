@@ -13,13 +13,14 @@ See the [product and engineering conventions](DESIGN.md) and the [new app templa
 Pin a tested release in `Package.swift` and commit `Package.resolved`.
 
 ```swift
-.package(url: "https://github.com/libreyn/zen-kit.git", exact: "0.1.0")
+.package(url: "https://github.com/libreyn/zen-kit.git", exact: "0.2.0")
 ```
 
 Add `ZenUI` and `ZenSystem` as products from `zen-kit` to the executable. Link `ZenSnapshots` only to tests. The package includes the Sparkle binary dependency. Embed its framework and license in the app and set the executable's run path to `@executable_path/../Frameworks`. The template provides this packaging step.
 
 | Module | Responsibilities |
 | --- | --- |
+| [ZenCompatibility](Sources/ZenCompatibility) | OS policy, live permission checks, bounded Accessibility reads and geometry |
 | [ZenUI](Sources/ZenUI) | Settings window, task tabs, System form, panel appearance, status menu and keyboard conventions |
 | [ZenSystem](Sources/ZenSystem) | Login Items, Accessibility settings, updater lifecycle, hotkey registration and cleanup |
 | [ZenSnapshots](Sources/ZenSnapshots) | Offscreen SwiftUI rendering and visual comparisons for tests |
@@ -46,7 +47,7 @@ swift run ZenGallery
 python3 -B Tools/test_policy.py
 ```
 
-[Gallery](Tests/References) includes enabled, denied, approval-required, unavailable and error states in both appearances. The renderer makes invisible windows and uses injected services. It never reads the desktop. CI compares dimensions and luminance maps on macOS 15. Small font-rendering differences are tolerated. Review the image diff before intentionally replacing references with `swift run ZenGallery --record`. Verify interaction and VoiceOver separately using the consuming app's E2E guide.
+[Gallery](Tests/References) includes enabled, denied, approval-required, unavailable and error states in both appearances. The renderer makes invisible windows and uses injected services. It never reads the desktop. CI verifies the host major on macOS 15, 26 and 27. See the [compatibility policy](DESIGN.md#compatibility) for baseline selection and review. Small font-rendering differences are tolerated. Review the image diff before intentionally replacing references with `swift run ZenGallery --record`. Verify interaction and VoiceOver separately using the consuming app's E2E guide.
 
 From a consumer checkout run `swift package resolve` followed by `python3 -B .build/checkouts/zen-kit/Tools/verify_app.py`. From ZenKit, pass multiple checkout paths to `python3 -B Tools/verify_app.py` to additionally reject reused bundle IDs and update keys.
 

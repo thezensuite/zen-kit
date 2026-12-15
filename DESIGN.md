@@ -47,3 +47,13 @@ Share code when multiple apps have the same behavior. Keep per-app data stores, 
 2. Check the product tab, optional tab, System, light and dark modes, keyboard navigation, accessibility labels, permission denial and recovery. Report skipped live cases explicitly.
 3. Build the app and verify its bundle identity, architectures, Sparkle key and feed. Sign updates locally. Keep secrets out of Git and CI. A Sparkle signature and Apple notarization serve separate purposes.
 4. Release a new app version for each adopted package change. Updating the package alone cannot change an installed app.
+
+## Compatibility
+
+Use ZenCompatibility for shared OS facts and permission checks. Supply a ZenOSVersion to a policy test and use the real host by default. Keep SDK calls behind Swift availability checks. ZenCapability evaluates only the requirements the product declares. An explicit major allowlist rejects unknown systems before requesting access. Do not disable an entire app for a single unavailable action.
+
+Read ZenPermissions.live.isTrusted again before destructive or focus-sensitive operations. Only explicit user actions open permission settings. ZenAX reads return nil on failed requests. Set a short per-element timeout, skip unresponsive targets and leave action-specific fallback, retry and recovery decisions to the app. Never assume an ambiguous click timed out before dispatch.
+
+Run builds and tests on macOS 15, 26 and 27. Confirm the host version with sw_vers. macOS 14 needs separate verification where supported. Tests on a simulated version prove policy only. Test actual shortcuts, permission revocation and recovery using the product's opt-in device guide.
+
+Keep macOS 15 references in Tests/References. Other majors use Tests/References/macos-N. CI exports synthetic renders through ZEN_SNAPSHOT_OUTPUT. When bootstrapping a new OS with no reference directory, the export reports render-only checks. Inspect both appearances before committing a matching set. A missing file in an existing set or a pixel mismatch fails the test. Never regenerate baselines automatically.

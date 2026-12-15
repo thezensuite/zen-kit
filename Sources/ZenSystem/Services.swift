@@ -1,3 +1,4 @@
+import ZenCompatibility
 import AppKit
 import Combine
 import ServiceManagement
@@ -14,13 +15,7 @@ public enum ZenUpdateState: Equatable {
 @MainActor
 public enum ZenAccessibility {
     public static func openSettings() {
-        if !AXIsProcessTrusted() {
-            let prompt = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
-            _ = AXIsProcessTrustedWithOptions([prompt: true] as CFDictionary)
-        }
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
-            NSWorkspace.shared.open(url)
-        }
+        ZenPermissions.live.openAccessibilitySettings()
     }
 }
 
@@ -49,7 +44,7 @@ final class MacClient: SystemClient {
         }
     }
 
-    var trusted: Bool { AXIsProcessTrusted() }
+    var trusted: Bool { ZenPermissions.live.isTrusted }
     var updates: ZenUpdateState {
         guard let updater = controller?.updater else { return .unavailable }
         return updater.automaticallyChecksForUpdates && updater.automaticallyDownloadsUpdates
@@ -129,7 +124,8 @@ public final class ZenServices: ObservableObject {
     public func refresh() {
         guard let client else { return }
         if login != client.login { login = client.login; loginError = nil }
-        if trusted != client.trusted { trusted = client.trusted }
+        let currentTrust = client.trusted
+        if trusted != currentTrust { trusted = currentTrust }
         if updates != client.updates { updates = client.updates }
     }
 

@@ -69,15 +69,33 @@ public enum ZenSnapshot {
         }
     }
 
+    /// Preserve the original macOS 15 references. Other systems have their own fixtures.
+    public static func referenceDirectory(_ directory: URL, major: Int) -> URL {
+        major == 15 ? directory : directory.appendingPathComponent("macos-\(major)", isDirectory: true)
+    }
+
     public static func verify<Content: View>(_ view: Content, name: String, directory: URL,
                                              record: Bool = false) throws {
+        let os = ProcessInfo.processInfo
+        let major = os.operatingSystemVersion.majorVersion
+        let directory = referenceDirectory(directory, major: major)
+        let output = os.environment["ZEN_SNAPSHOT_OUTPUT"].flatMap { path in
+            path.isEmpty ? nil : URL(fileURLWithPath: path, isDirectory: true)
+        }
+        let hasReferences = major == 15 || FileManager.default.fileExists(atPath: directory.path)
         for dark in [false, true] {
             let file = directory.appendingPathComponent(name + (dark ? "-dark.png" : "-light.png"))
             let image = try render(view, dark: dark)
             _ = try map(image)
+            if let output {
+                try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+                try image.write(to: output.appendingPathComponent(file.lastPathComponent), options: .atomic)
+            }
             if record {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
                 try image.write(to: file, options: .atomic)
+            } else if !hasReferences && output != nil {
+                print("No macOS \(major) references yet. Render only: \(file.lastPathComponent)")
             } else {
                 do { try compare(image, to: Data(contentsOf: file)) }
                 catch {

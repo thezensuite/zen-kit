@@ -56,10 +56,16 @@ def verify_text(root):
 
 
 def verify_package(manifest, lock):
+    revision = re.search(r'\.package\(url: "' + re.escape(URL) + r'", revision: "([a-f0-9]{40})"\)', manifest)
+    if revision:
+        require(any(item["identity"] == "zen-kit" and item.get("location") == URL and
+                    item["state"] == {"revision": revision[1]} for item in lock["pins"]),
+                "Commit the corresponding ZenKit revision")
+        return revision[1]
     pin = re.search(r'\.package\(url: "' + re.escape(URL) + r'", exact: "(\d+\.\d+\.\d+)"\)', manifest)
     require(pin, "Set an exact, public ZenKit version")
     require(any(item["identity"] == "zen-kit" and item.get("location") == URL and
-                item["state"]["version"] == pin[1] for item in lock["pins"]),
+                item["state"].get("version") == pin[1] for item in lock["pins"]),
             "Commit the corresponding ZenKit resolution")
     return pin[1]
 

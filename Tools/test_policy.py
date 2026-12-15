@@ -26,6 +26,18 @@ class PolicyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify_package(manifest, {"pins": [{**pin, **override}]})
 
+    def test_module_pin_must_be_immutable_and_match_lock(self):
+        url = "https://github.com/thezensuite/zen-kit.git"
+        revision = "f" * 40
+        manifest = f'.package(url: "{url}", revision: "{revision}")'
+        pin = {"identity": "zen-kit", "location": url, "state": {"revision": revision}}
+        self.assertEqual(verify_package(manifest, {"pins": [pin]}), revision)
+        for bad in ["main", revision[:8], "a" * 40]:
+            with self.assertRaises(ValueError):
+                verify_package(manifest.replace(revision, bad), {"pins": [pin]})
+        with self.assertRaises(ValueError):
+            verify_package(manifest, {"pins": [{**pin, "state": {"revision": revision, "branch": "main"}}]})
+
     def test_unconfigured_updater_must_stay_off(self):
         verify_update({}, {"capabilities": []})
         with self.assertRaises(ValueError):

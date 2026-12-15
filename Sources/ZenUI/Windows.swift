@@ -75,11 +75,13 @@ public enum ZenStatusMenu {
         return event.charactersIgnoringModifiers == "," || event.keyCode == 43
     }
 
-    public static func append(to menu: NSMenu, product: String, target: AnyObject, settings: Selector) {
+    public static func append(to menu: NSMenu, product: String, target: AnyObject, settings: Selector,
+                              includeQuit: Bool = true) {
         if !menu.items.isEmpty && menu.items.last?.isSeparatorItem != true { menu.addItem(.separator()) }
         let preferences = menu.addItem(withTitle: "Settings…", action: settings, keyEquivalent: ",")
         preferences.target = target
         preferences.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
+        guard includeQuit else { return }
         let quit = menu.addItem(withTitle: "Quit " + product, action: #selector(NSApplication.terminate(_:)),
                                 keyEquivalent: "q")
         quit.target = NSApp

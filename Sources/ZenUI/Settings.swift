@@ -23,6 +23,22 @@ public struct ZenHint: View {
     }
 }
 
+private enum EmbeddedKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    fileprivate var embeddedZenSettings: Bool {
+        get { self[EmbeddedKey.self] }
+        set { self[EmbeddedKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// A suite owns its System page and quit action.
+    public func zenEmbeddedSettings() -> some View { environment(\.embeddedZenSettings, true) }
+}
+
 public enum ZenSection: String, Hashable {
     case primary, secondary, system
 }
@@ -50,6 +66,7 @@ public struct ZenTabs {
 @MainActor
 public struct ZenSettings<Content: View, Footer: View>: View {
     @ObservedObject private var services: ZenServices
+    @Environment(\.embeddedZenSettings) private var embedded
     @State private var section: ZenSection
     private let tabs: ZenTabs
     private let height: CGFloat
@@ -77,7 +94,7 @@ public struct ZenSettings<Content: View, Footer: View>: View {
     public var body: some View {
         VStack(spacing: 0) {
             Picker("Section", selection: $section) {
-                ForEach(tabs.sections, id: \.self) { tab in Text(tabs.title(tab)).tag(tab) }
+                ForEach(tabs.sections.filter { !embedded || $0 != .system }, id: \.self) { tab in Text(tabs.title(tab)).tag(tab) }
             }
             .labelsHidden().pickerStyle(.segmented)
             .frame(width: tabs.secondary == nil ? 224 : 348).padding(.top, ZenMetrics.tabsTop).padding(.bottom, 12)
@@ -95,8 +112,10 @@ public struct ZenSettings<Content: View, Footer: View>: View {
             HStack {
                 footer()
                 Spacer()
-                Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power") }
-                    .accessibilityIdentifier("zen.quit").keyboardShortcut("q")
+                if !embedded {
+                    Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power") }
+                        .accessibilityIdentifier("zen.quit").keyboardShortcut("q")
+                }
             }
             .buttonStyle(.plain).font(.callout)
             .padding(.horizontal, ZenMetrics.contentInset).frame(height: ZenMetrics.footerHeight)

@@ -1,6 +1,6 @@
 import unittest
 import base64
-from verify_app import slug, verify_package, verify_update
+from verify_app import slug, verify_identity, verify_package, verify_update
 
 
 class PolicyTests(unittest.TestCase):
@@ -8,6 +8,19 @@ class PolicyTests(unittest.TestCase):
         for name, repo in [("AltTabZen", "alt-tab-zen"), ("BarZen", "bar-zen"),
                            ("CmdVZen", "cmd-v-zen"), ("SnapZen", "snap-zen")]:
             self.assertEqual(slug(name), repo)
+
+    def test_renames_preserve_the_shipped_identity(self):
+        for name, old, repo in [("SwitchZen", "AltTabZen", "switch-zen"),
+                                ("ClipboardZen", "CmdVZen", "clipboard-zen")]:
+            bundle = "com.thezensuite." + old
+            app = dict(product=name, repository="thezensuite/" + repo, bundleID=bundle)
+            info = dict(CFBundleIdentifier=bundle, CFBundleExecutable=name, CFBundleName=name)
+            verify_identity(app, info)
+            for owner in ["other/" + repo, "thezensuite/" + name.lower()]:
+                with self.assertRaises(ValueError):
+                    verify_identity(dict(app, repository=owner), info)
+            with self.assertRaises(ValueError):
+                verify_identity(dict(app, bundleID=name), dict(info, CFBundleIdentifier=name))
 
     def test_invalid_products(self):
         for name in ("Zen", "Snap", "snapZen", "CmdV Zen", "../SnapZen", "FooZen.git"):

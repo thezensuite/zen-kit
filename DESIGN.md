@@ -10,7 +10,7 @@ Use one short task or familiar keyboard action followed by `Zen`. Keep the capit
 | BarZen | bar-zen | Layout | — | Panel and top bar |
 | ClipboardZen | clipboard-zen | Clipboard | Privacy | Two offset sheets |
 
-SwitchZen retains `com.thezensuite.AltTabZen`, ClipboardZen retains `com.thezensuite.CmdVZen` and BarZen retains `com.thezensuite.BarZen`. Keep the existing plugin IDs and signed feed filenames. Use the current repository for new feeds and retain GitHub redirects for deployed clients. Import old preferences once, preserve existing Sparkle signing accounts and check the bundle identifier in the signed feed. Keep existing ClipboardZen archives paired with their original Keychain service. Review login items and Accessibility on a test Mac before distributing a bundle ID change.
+SwitchZen uses `com.thezensuite.SwitchZen`, ClipboardZen retains `com.thezensuite.CmdVZen` and BarZen retains `com.thezensuite.BarZen`. Keep the existing plugin IDs and signed feed filenames. Use the current repository for new feeds and retain GitHub redirects for deployed clients. Import old preferences once, preserve existing Sparkle signing accounts and check the bundle identifier in the signed feed. Keep existing ClipboardZen archives paired with their original Keychain service. Review login items and Accessibility on a test Mac before distributing a bundle ID change.
 
 `ZenApp.json` records product identity, tabs, capabilities, shortcut, glyph and minimum system. The verifier compares it with the bundle and source. Release and build numbers live in `Info.plist`.
 

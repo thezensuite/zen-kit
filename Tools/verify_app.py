@@ -12,8 +12,8 @@ import unicodedata
 
 KIT = Path(__file__).resolve().parents[1]
 URL = "https://github.com/thezensuite/zen-kit.git"
-# The current repositories retain the original signed bundle identities.
-RENAMES = {"SwitchZen": ("switch-zen", "AltTabZen"), "ClipboardZen": ("clipboard-zen", "CmdVZen")}
+# Check each renamed repository against its release identity.
+RENAMES = {"SwitchZen": ("switch-zen", "SwitchZen"), "ClipboardZen": ("clipboard-zen", "CmdVZen")}
 RESERVED = {"ZenKit", "ZenTemplate", "Zen"}
 CAPABILITIES = {"login", "accessibility", "updates", "globalShortcut"}
 

@@ -5,14 +5,14 @@ from verify_app import slug, verify_identity, verify_package, verify_update
 
 class PolicyTests(unittest.TestCase):
     def test_slugs(self):
-        for name, repo in [("AltTabZen", "alt-tab-zen"), ("BarZen", "bar-zen"),
+        for name, repo in [("SwitchZen", "switch-zen"), ("BarZen", "bar-zen"),
                            ("CmdVZen", "cmd-v-zen"), ("SnapZen", "snap-zen")]:
             self.assertEqual(slug(name), repo)
 
-    def test_renames_preserve_the_shipped_identity(self):
-        for name, old, repo in [("SwitchZen", "AltTabZen", "switch-zen"),
+    def test_renamed_product_identities(self):
+        for name, product_id, repo in [("SwitchZen", "SwitchZen", "switch-zen"),
                                 ("ClipboardZen", "CmdVZen", "clipboard-zen")]:
-            bundle = "com.thezensuite." + old
+            bundle = "com.thezensuite." + product_id
             app = dict(product=name, repository="thezensuite/" + repo, bundleID=bundle)
             info = dict(CFBundleIdentifier=bundle, CFBundleExecutable=name, CFBundleName=name)
             verify_identity(app, info)

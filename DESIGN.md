@@ -2,15 +2,15 @@
 
 ## Product identity
 
-Use one short task or familiar keyboard action followed by `Zen`. Keep the capitalization of the task. Use lowercase, hyphen-separated repository names under [thezensuite](https://github.com/thezensuite). New Zen Suite apps use `com.thezensuite.<Product>` from thezensuite.com, for example `com.thezensuite.SnapZen`. A repository move does not migrate an installed app. Keep shipped product names, bundle IDs, login item identities and Sparkle keys stable. Check name availability before publishing a new app. Use English in UI, source, tests, documentation and release notes.
+Use one short task or familiar keyboard action followed by `Zen`. Keep the capitalization of the task. Use lowercase, hyphen-separated repository names under [thezensuite](https://github.com/thezensuite). New Zen Suite apps use `com.thezensuite.<Product>` from thezensuite.com, for example `com.thezensuite.SnapZen`. A repository move does not migrate an installed app. Keep shipped repository slugs, bundle IDs, login item identities and Sparkle keys stable. Check name availability before publishing a new app. Use English in UI, source, tests, documentation and release notes.
 
 | Product | Repository | Primary tab | Optional tab | Mark |
 | --- | --- | --- | --- | --- |
-| AltTabZen | alt-tab-zen | Switcher | Window Filters | Focused window and two side windows |
+| SwitchZen | switch-zen | Switcher | Window Filters | Focused window and two side windows |
 | BarZen | bar-zen | Layout | — | Panel and top bar |
-| CmdVZen | cmd-v-zen | Clipboard | Privacy | Two offset sheets |
+| ClipboardZen | clipboard-zen | Clipboard | Privacy | Two offset sheets |
 
-Use `com.thezensuite.AltTabZen`, `com.thezensuite.BarZen` and `com.thezensuite.CmdVZen` for the migrated apps. Import old preferences once, preserve existing Sparkle signing accounts and check the bundle identifier in the signed feed. Keep existing CmdVZen archives paired with their original Keychain service. Review login items and Accessibility on a test Mac before distributing a bundle ID change.
+The published bundle identifiers are `com.thezensuite.SwitchZen`, `com.thezensuite.ClipboardZen` and `com.thezensuite.BarZen`. Keep the existing plugin IDs and signed feed filenames. Use the current repository for new feeds and retain GitHub redirects for deployed clients. Import old preferences once, preserve existing Sparkle signing accounts and check the bundle identifier in the signed feed. Keep existing ClipboardZen archives paired with their original Keychain service. Review login items and Accessibility on a test Mac before distributing a bundle ID change.
 
 `ZenApp.json` records product identity, tabs, capabilities, shortcut, glyph and minimum system. The verifier compares it with the bundle and source. Release and build numbers live in `Info.plist`.
 

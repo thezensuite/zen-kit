@@ -1,16 +1,31 @@
 import unittest
 import base64
-from verify_app import slug, verify_package, verify_update
+from verify_app import slug, verify_identity, verify_package, verify_update
 
 
 class PolicyTests(unittest.TestCase):
     def test_slugs(self):
-        for name, repo in [("AltTabZen", "alt-tab-zen"), ("BarZen", "bar-zen"),
-                           ("CmdVZen", "cmd-v-zen"), ("SnapZen", "snap-zen")]:
+        for name, repo in [("SwitchZen", "switch-zen"), ("BarZen", "bar-zen"),
+                           ("ClipboardZen", "clipboard-zen"), ("SnapZen", "snap-zen")]:
             self.assertEqual(slug(name), repo)
 
+    def test_renamed_product_identities(self):
+        for name, repo in [("SwitchZen", "switch-zen"), ("ClipboardZen", "clipboard-zen")]:
+            bundle = "com.thezensuite." + name
+            app = dict(product=name, repository="thezensuite/" + repo, bundleID=bundle)
+            info = dict(CFBundleIdentifier=bundle, CFBundleExecutable=name, CFBundleName=name)
+            verify_identity(app, info)
+            for owner in ["other/" + repo, "thezensuite/" + name.lower()]:
+                with self.assertRaises(ValueError):
+                    verify_identity(dict(app, repository=owner), info)
+            for wrong_id in ["other." + name, "com.thezensuite.OtherZen"]:
+                with self.assertRaises(ValueError):
+                    verify_identity(dict(app, bundleID=wrong_id), dict(info, CFBundleIdentifier=wrong_id))
+            with self.assertRaises(ValueError):
+                verify_identity(app, dict(info, CFBundleExecutable="OtherZen"))
+
     def test_invalid_products(self):
-        for name in ("Zen", "Snap", "snapZen", "CmdV Zen", "../SnapZen", "FooZen.git"):
+        for name in ("Zen", "Snap", "snapZen", "Snap Zen", "../SnapZen", "FooZen.git"):
             with self.assertRaises(ValueError):
                 slug(name)
 

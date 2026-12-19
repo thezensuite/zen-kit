@@ -12,6 +12,7 @@ import unicodedata
 
 KIT = Path(__file__).resolve().parents[1]
 URL = "https://github.com/thezensuite/zen-kit.git"
+RENAMED_PRODUCTS = {"SwitchZen", "ClipboardZen"}
 RESERVED = {"ZenKit", "ZenTemplate", "Zen"}
 CAPABILITIES = {"login", "accessibility", "updates", "globalShortcut"}
 
@@ -70,13 +71,22 @@ def verify_package(manifest, lock):
     return pin[1]
 
 
+def verify_identity(app, info):
+    product = app["product"]
+    repo = slug(product)
+    require(app["repository"].split("/")[-1] == repo, "Unexpected repository slug")
+    if product in RENAMED_PRODUCTS:
+        require(app["repository"] == "thezensuite/" + repo and app["bundleID"] == "com.thezensuite." + product,
+                "Keep the published repository and bundle identifier")
+    require(info["CFBundleIdentifier"] == app["bundleID"] and
+            info["CFBundleExecutable"] == info["CFBundleName"] == product, "Inconsistent product identity")
+
+
 def verify(root):
     app = json.loads((root / "ZenApp.json").read_text())
     info = plistlib.loads((root / "Info.plist").read_bytes())
     product = app["product"]
-    require(app["repository"].split("/")[-1] == slug(product), "Unexpected repository slug")
-    require(info["CFBundleIdentifier"] == app["bundleID"] and
-            info["CFBundleExecutable"] == info["CFBundleName"] == product, "Inconsistent product identity")
+    verify_identity(app, info)
     require(info["LSMinimumSystemVersion"] == app["minimumSystem"], "Minimum system version mismatch")
     require(app["symbol"] and set(app["capabilities"]) <= CAPABILITIES, "Review app capabilities and symbol")
     require(bool(app.get("shortcut")) == ("globalShortcut" in app["capabilities"]), "Missing shortcut policy")

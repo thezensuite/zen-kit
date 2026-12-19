@@ -1,6 +1,6 @@
 # ZenKit
 
-Shared macOS controls and system services for [AltTabZen](https://github.com/thezensuite/alt-tab-zen), [BarZen](https://github.com/thezensuite/bar-zen) and [CmdVZen](https://github.com/thezensuite/cmd-v-zen). Swift 5.10 or later, macOS 14 or later, MIT.
+Shared macOS controls and system services for [SwitchZen](https://github.com/thezensuite/switch-zen), [BarZen](https://github.com/thezensuite/bar-zen) and [ClipboardZen](https://github.com/thezensuite/clipboard-zen). Swift 5.10 or later, macOS 14 or later, MIT.
 
 | Light | Dark |
 | --- | --- |
@@ -68,5 +68,5 @@ The host owns login items and Sparkle. A session owns its windows, monitors, tim
 Run the following with tracked app checkouts at matching pins. This creates a temporary Swift client, imports all libraries together and verifies inert registration. It does not open panels, start capture or operate on the menu bar.
 
 ~~~sh
-python3 -B Tools/verify_modules.py ../AltTabZen ../BarZen ../CmdVZen
+python3 -B Tools/verify_modules.py ../SwitchZen ../BarZen ../ClipboardZen
 ~~~

@@ -12,8 +12,7 @@ import unicodedata
 
 KIT = Path(__file__).resolve().parents[1]
 URL = "https://github.com/thezensuite/zen-kit.git"
-# Check each renamed repository against its release identity.
-RENAMES = {"SwitchZen": ("switch-zen", "SwitchZen"), "ClipboardZen": ("clipboard-zen", "CmdVZen")}
+RENAMED_PRODUCTS = {"SwitchZen", "ClipboardZen"}
 RESERVED = {"ZenKit", "ZenTemplate", "Zen"}
 CAPABILITIES = {"login", "accessibility", "updates", "globalShortcut"}
 
@@ -74,10 +73,10 @@ def verify_package(manifest, lock):
 
 def verify_identity(app, info):
     product = app["product"]
-    require(app["repository"].split("/")[-1] == slug(product), "Unexpected repository slug")
-    if product in RENAMES:
-        repo, original = RENAMES[product]
-        require(app["repository"] == "thezensuite/" + repo and app["bundleID"] == "com.thezensuite." + original,
+    repo = slug(product)
+    require(app["repository"].split("/")[-1] == repo, "Unexpected repository slug")
+    if product in RENAMED_PRODUCTS:
+        require(app["repository"] == "thezensuite/" + repo and app["bundleID"] == "com.thezensuite." + product,
                 "Keep the published repository and bundle identifier")
     require(info["CFBundleIdentifier"] == app["bundleID"] and
             info["CFBundleExecutable"] == info["CFBundleName"] == product, "Inconsistent product identity")

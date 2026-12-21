@@ -35,7 +35,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// A suite owns its System page and quit action.
+    /// Without a host-provided System page, only feature tabs are shown.
     public func zenEmbeddedSettings() -> some View { environment(\.embeddedZenSettings, true) }
 }
 
@@ -67,6 +67,40 @@ public struct ZenTabs {
     }
 }
 
+// API 1 plugins construct ZenSettings by value. Keep its stored layout and
+// initializer intact and read the optional host controls in a separate view.
+private struct HostedSystem {
+    let selection: Binding<ZenSection>
+    let hasUpdate: Bool
+    let page: AnyView
+}
+
+private struct HostedSystemKey: EnvironmentKey {
+    static let defaultValue: HostedSystem? = nil
+}
+
+private extension EnvironmentValues {
+    var hostedSystem: HostedSystem? {
+        get { self[HostedSystemKey.self] }
+        set { self[HostedSystemKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// Supply a per-app System tab without exposing the standalone app's controls.
+    @MainActor public func zenHostedSystem<Page: View>(
+        selection: Binding<ZenSection>, hasUpdate: Bool, @ViewBuilder page: () -> Page
+    ) -> some View {
+        environment(\.hostedSystem, HostedSystem(selection: selection, hasUpdate: hasUpdate, page: AnyView(page())))
+    }
+}
+
+private struct HostedSystemReader<Content: View>: View {
+    @Environment(\.hostedSystem) private var system
+    let content: (HostedSystem?) -> Content
+    var body: some View { content(system) }
+}
+
 @MainActor
 public struct ZenSettings<Content: View, Footer: View>: View {
     @ObservedObject private var services: ZenServices
@@ -96,36 +130,8 @@ public struct ZenSettings<Content: View, Footer: View>: View {
     }
 
     public var body: some View {
-        let visible = tabs.visibleSections(embedded: embedded)
-        VStack(spacing: 0) {
-            if visible.count > 1 {
-                Picker("Section", selection: $section) {
-                    ForEach(visible, id: \.self) { tab in Text(tabs.title(tab)).tag(tab) }
-                }
-                .labelsHidden().pickerStyle(.segmented)
-                .frame(width: tabs.secondary == nil ? 224 : 348).padding(.top, ZenMetrics.tabsTop).padding(.bottom, 12)
-                .accessibilityIdentifier("zen.sections")
-            }
-            Group {
-                if section == .system && !embedded {
-                    ZenSystemSettings(services: services, accessibilityHint: accessibilityHint, permissions: permissions)
-                } else {
-                    content(visible.contains(section) ? section : .primary)
-                }
-            }
-            .formStyle(.grouped).toggleStyle(.switch).scrollContentBackground(.hidden)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Divider()
-            HStack {
-                footer()
-                Spacer()
-                if !embedded {
-                    Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power") }
-                        .accessibilityIdentifier("zen.quit").keyboardShortcut("q")
-                }
-            }
-            .buttonStyle(.plain).font(.callout)
-            .padding(.horizontal, ZenMetrics.contentInset).frame(height: ZenMetrics.footerHeight)
+        HostedSystemReader { host in
+            layout(embedded ? host : nil)
         }
         .frame(width: embedded ? nil : ZenMetrics.settingsWidth, height: embedded ? nil : height)
         .onAppear { services.refresh() }
@@ -134,6 +140,57 @@ public struct ZenSettings<Content: View, Footer: View>: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: NSWindow.didBecomeKeyNotification)) { _ in
             services.refresh()
+        }
+    }
+
+    private func layout(_ host: HostedSystem?) -> some View {
+        let visible = tabs.visibleSections(embedded: embedded && host == nil)
+        let selection = host?.selection ?? $section
+        let section = selection.wrappedValue
+        let notified = host?.hasUpdate == true && section != .system
+        return VStack(spacing: 0) {
+            if visible.count > 1 {
+                Picker("Section", selection: selection) {
+                    ForEach(visible, id: \.self) { tab in
+                        Text(tabs.title(tab)).tag(tab)
+                    }
+                }
+                .labelsHidden().pickerStyle(.segmented)
+                .frame(width: tabs.secondary == nil ? 224 : 348)
+                .overlay(alignment: .trailing) {
+                    if notified {
+                        Circle().fill(Color.accentColor).frame(width: 6, height: 6)
+                            .padding(.trailing, 12).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
+                .accessibilityHint(notified ? "Update available in System" : "")
+                .padding(.top, ZenMetrics.tabsTop).padding(.bottom, 12)
+                .accessibilityIdentifier("zen.sections")
+            }
+            if let host, section == .system {
+                host.page
+            } else {
+                Group {
+                    if section == .system && !embedded {
+                        ZenSystemSettings(services: services, accessibilityHint: accessibilityHint, permissions: permissions)
+                    } else {
+                        content(visible.contains(section) ? section : .primary)
+                    }
+                }
+                .formStyle(.grouped).toggleStyle(.switch).scrollContentBackground(.hidden)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Divider()
+                HStack {
+                    footer()
+                    Spacer()
+                    if !embedded {
+                        Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power") }
+                            .accessibilityIdentifier("zen.quit").keyboardShortcut("q")
+                    }
+                }
+                .buttonStyle(.plain).font(.callout)
+                .padding(.horizontal, ZenMetrics.contentInset).frame(height: ZenMetrics.footerHeight)
+            }
         }
     }
 }

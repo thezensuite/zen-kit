@@ -54,6 +54,10 @@ public struct ZenTabs {
 
     public var sections: [ZenSection] { secondary == nil ? [.primary, .system] : [.primary, .secondary, .system] }
 
+    func visibleSections(embedded: Bool) -> [ZenSection] {
+        embedded ? sections.filter { $0 != .system } : sections
+    }
+
     public func title(_ section: ZenSection) -> String {
         switch section {
         case .primary: return primary
@@ -92,18 +96,21 @@ public struct ZenSettings<Content: View, Footer: View>: View {
     }
 
     public var body: some View {
+        let visible = tabs.visibleSections(embedded: embedded)
         VStack(spacing: 0) {
-            Picker("Section", selection: $section) {
-                ForEach(tabs.sections.filter { !embedded || $0 != .system }, id: \.self) { tab in Text(tabs.title(tab)).tag(tab) }
+            if visible.count > 1 {
+                Picker("Section", selection: $section) {
+                    ForEach(visible, id: \.self) { tab in Text(tabs.title(tab)).tag(tab) }
+                }
+                .labelsHidden().pickerStyle(.segmented)
+                .frame(width: tabs.secondary == nil ? 224 : 348).padding(.top, ZenMetrics.tabsTop).padding(.bottom, 12)
+                .accessibilityIdentifier("zen.sections")
             }
-            .labelsHidden().pickerStyle(.segmented)
-            .frame(width: tabs.secondary == nil ? 224 : 348).padding(.top, ZenMetrics.tabsTop).padding(.bottom, 12)
-            .accessibilityIdentifier("zen.sections")
             Group {
-                if section == .system {
+                if section == .system && !embedded {
                     ZenSystemSettings(services: services, accessibilityHint: accessibilityHint, permissions: permissions)
                 } else {
-                    content(section)
+                    content(visible.contains(section) ? section : .primary)
                 }
             }
             .formStyle(.grouped).toggleStyle(.switch).scrollContentBackground(.hidden)
@@ -120,7 +127,7 @@ public struct ZenSettings<Content: View, Footer: View>: View {
             .buttonStyle(.plain).font(.callout)
             .padding(.horizontal, ZenMetrics.contentInset).frame(height: ZenMetrics.footerHeight)
         }
-        .frame(width: ZenMetrics.settingsWidth, height: height)
+        .frame(width: embedded ? nil : ZenMetrics.settingsWidth, height: embedded ? nil : height)
         .onAppear { services.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             services.refresh()
@@ -132,12 +139,19 @@ public struct ZenSettings<Content: View, Footer: View>: View {
 }
 
 @MainActor
-private struct ZenSystemSettings: View {
+public struct ZenSystemSettings: View {
     @ObservedObject var services: ZenServices
     let accessibilityHint: String?
     let permissions: @MainActor () -> Void
 
-    var body: some View {
+    public init(services: ZenServices, accessibilityHint: String? = nil,
+                permissions: @escaping @MainActor () -> Void = { ZenAccessibility.openSettings() }) {
+        self.services = services
+        self.accessibilityHint = accessibilityHint
+        self.permissions = permissions
+    }
+
+    public var body: some View {
         Form {
             Section {
                 if services.login == .approvalRequired {

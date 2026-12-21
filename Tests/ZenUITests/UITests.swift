@@ -20,6 +20,24 @@ final class UITests: XCTestCase {
         XCTAssertEqual(three.sections.map(three.title), ["Clipboard", "Privacy", "System"])
     }
 
+    func testEmbeddedSectionsExcludeHostSystemAndHideSingleTab() {
+        let layout = ZenTabs("Layout")
+        XCTAssertEqual(layout.visibleSections(embedded: true), [.primary])
+        XCTAssertEqual(layout.visibleSections(embedded: false), [.primary, .system])
+        XCTAssertEqual(ZenTabs("Clipboard", "Privacy").visibleSections(embedded: true), [.primary, .secondary])
+    }
+
+    @MainActor func testEmbeddedSettingsFitTheHostPane() {
+        _ = NSApplication.shared
+        let services = ZenServices(previewLogin: .off, trusted: false, updates: .manual)
+        let content = ZenSettings(tabs: ZenTabs("Layout"), services: services, height: 552) { _ in
+            Color.clear
+        } footer: { EmptyView() }
+        let host = NSHostingView(rootView: content.zenEmbeddedSettings().frame(width: 575, height: 420))
+        XCTAssertEqual(host.fittingSize, NSSize(width: 575, height: 420))
+        XCTAssertEqual(NSHostingView(rootView: content).fittingSize, NSSize(width: ZenMetrics.settingsWidth, height: 552))
+    }
+
     @MainActor func testMenuKeepsProductActionsAndStandardShortcuts() {
         _ = NSApplication.shared
         let menu = NSMenu()

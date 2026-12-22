@@ -72,6 +72,25 @@ final class UITests: XCTestCase {
         }
     }
 
+    @MainActor func testHostedEmptyFooterDoesNotReserveSpace() throws {
+        let services = ZenServices(previewLogin: .off, trusted: true, updates: .manual)
+        @MainActor func height<Footer: View>(with footer: Footer) throws -> CGFloat {
+            var measured: CGFloat?
+            let view = ZenSettings(tabs: ZenTabs("Layout"), services: services, height: 510) { _ in
+                GeometryReader { proxy in
+                    Color.clear.onAppear { measured = proxy.size.height }
+                }
+            } footer: { footer }
+            let page = view.zenEmbeddedSettings()
+                .zenHostedSystem(selection: .constant(.primary), hasUpdate: false) { EmptyView() }
+                .frame(width: 580, height: 628)
+            _ = try ZenSnapshot.render(page, dark: true)
+            return try XCTUnwrap(measured)
+        }
+        let extra = try height(with: EmptyView()) - height(with: Text("Feature footer"))
+        XCTAssertEqual(extra, ZenMetrics.footerHeight, accuracy: 1)
+    }
+
     @MainActor func testMenuKeepsProductActionsAndStandardShortcuts() {
         _ = NSApplication.shared
         let menu = NSMenu()

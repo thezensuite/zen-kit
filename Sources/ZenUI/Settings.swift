@@ -179,17 +179,19 @@ public struct ZenSettings<Content: View, Footer: View>: View {
                 }
                 .formStyle(.grouped).toggleStyle(.switch).scrollContentBackground(.hidden)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Divider()
-                HStack {
-                    footer()
-                    Spacer()
-                    if !embedded {
-                        Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power") }
-                            .accessibilityIdentifier("zen.quit").keyboardShortcut("q")
+                if host == nil || Footer.self != EmptyView.self {
+                    Divider()
+                    HStack {
+                        footer()
+                        Spacer()
+                        if !embedded {
+                            Button { NSApp.terminate(nil) } label: { Label("Quit", systemImage: "power") }
+                                .accessibilityIdentifier("zen.quit").keyboardShortcut("q")
+                        }
                     }
+                    .buttonStyle(.plain).font(.callout)
+                    .padding(.horizontal, ZenMetrics.contentInset).frame(height: ZenMetrics.footerHeight)
                 }
-                .buttonStyle(.plain).font(.callout)
-                .padding(.horizontal, ZenMetrics.contentInset).frame(height: ZenMetrics.footerHeight)
             }
         }
     }

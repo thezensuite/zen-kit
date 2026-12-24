@@ -1,0 +1,7 @@
+# Product events
+
+Disabled by default. No endpoint, entitlement, user prompt or signing profile is installed by this package. Debug, demo and smoke launches never activate the client. Production enablement requires a separate review of data collection, user permission and retention.
+
+A participating signed host needs a matching provisioning profile, its macOS application identifier and one shared keychain-access-groups entry. Set ZenAnalyticsGroup in the signed host plist to that fully qualified group (app identifier prefix plus .com.thezensuite.analytics). A plug-in inherits its host identity. A standalone binary needs its own profile. Configure ZenProductEventsURL with the HTTPS product-events endpoint and set ZenProductEventsEnabled to a Boolean only in approved builds. Neither the old count endpoint nor the old build secret enables this feature.
+
+The identifier represents a shared local keychain, not a physical device or person. A reset, migration or different local user can produce a different UUID. No hardware identifiers, content or arbitrary event properties are accepted. Access failures suppress events. Each product keeps at most 512 pending events and retries for up to 48 hours. The receiver must deduplicate event IDs. Event timestamps are UTC milliseconds. Session IDs are process-local and do not join applications. Host version identifies the executing app, including the Suite for hosted plug-ins.

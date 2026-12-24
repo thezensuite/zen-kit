@@ -63,6 +63,8 @@ The ZenModule product supports a standalone shell and an embedded host using the
 
 A feature exports an inert ZenModule descriptor with a stable application ID. Its factory creates a new ZenSession on every enable. A standalone launcher calls ZenApplication.run with one descriptor. A suite creates a ZenModuleHost on the main actor, calls startServices once, and explicitly enables chosen IDs. Present a feature through present, or use settingsView for the active session. Remove old settings views before disabling. Await disable before re-enabling and await shutdown before the application exits. Busy and duplicate activations across hosts are rejected. Keep the host alive until shutdown.
 
+Use `zenHostedSystem(selection:hasUpdate:page:)` on an embedded settings view to append a host-owned System tab after the feature tabs. The host owns the selection and supplies the page, including its footer. Without that modifier, embedded settings still omit System. Standalone apps always use their own System page.
+
 The host owns login items and Sparkle. A session owns its windows, monitors, timers and shortcut registrations. Release them in stop, await restoration and flush pending writes. Embedded defaults use a separate domain per host and feature. Use the context storageID for encrypted data and do not import private archives implicitly. Existing standalone apps retain their defaults and identity. The per-user lease coordinates cooperating builds. An older app launched later cannot participate in the lock.
 
 Run the following with tracked app checkouts at matching pins. This creates a temporary Swift client, imports all libraries together and verifies inert registration. It does not open panels, start capture or operate on the menu bar.
